@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Дүрд тоглоцгооё! (2.3г) — 2-р ангийн Монгол хэл</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FFF9EC;
+    }
+    .card-pop {
+      box-shadow: 0 8px 0 rgba(15, 23, 42, 0.08), 0 18px 34px rgba(15, 23, 42, 0.07);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .btn-pop {
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.16);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-pop:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.16);
+    }
+    @keyframes pulseSpeak {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .speaking-active {
+      animation: pulseSpeak 0.85s ease-in-out infinite;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0.9; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -1rem;
+      width: 12px;
+      height: 16px;
+      border-radius: 3px;
+      z-index: 60;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+    @media print {
+      .no-print, .confetti-piece { display: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .card-pop { box-shadow: none !important; border: 1.5px solid #94a3b8 !important; break-inside: avoid; }
+      header { position: static !important; border-bottom: 2px solid #cbd5e1 !important; }
+      @page { size: A4; margin: 12mm; }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased overflow-x-hidden">
+  <!-- Баярын конфетти давхарга -->
+  <div id="confettiLayer" class="no-print" aria-hidden="true"></div>
+
+  <!-- Дээд удирдлагын самбар -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b-4 border-amber-300 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-3xl shadow-md" aria-hidden="true">
+          🎭
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight">
+            Дүрд тоглоцгооё! (2.3г)
+          </h1>
+          <p class="text-xs sm:text-base font-bold text-orange-700">
+            2 дугаар анги | Монгол хэл | Баатрын үгийг тогтоож дүрд тоглох
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <!-- Одны самбар -->
+        <div class="flex items-center gap-2 px-4 py-2 rounded-2xl bg-amber-100 border-2 border-amber-400 text-amber-950 font-extrabold text-base sm:text-lg shadow-sm">
+          <span class="text-xl">⭐</span>
+          <span>Одны самбар:</span>
+          <span id="starCount" class="text-2xl font-black text-orange-600">0</span>
+          <span class="text-sm font-bold text-amber-800">/ <span id="maxStarCount">10</span></span>
+        </div>
+
+        <button
+          type="button"
+          onclick="window.print()"
+          class="no-print btn-pop px-4 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm sm:text-base cursor-pointer"
+        >
+          🖨️ Хэвлэх (A4)
+        </button>
+
+        <button
+          type="button"
+          onclick="resetAll()"
+          class="no-print btn-pop px-4 py-2.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm sm:text-base cursor-pointer"
+        >
+          🔄 Дахин эхлэх
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-8">
+    <!-- 1. ҮЛГЭРИЙН ХАРИЛЦАН ЯРИА & ДҮР СОНГОХ -->
+    <section aria-labelledby="storyHeading" class="bg-white rounded-3xl border-4 border-amber-300 p-5 sm:p-8 card-pop space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b-2 border-amber-100 pb-4">
+        <div>
+          <span class="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-900 text-sm font-extrabold">
+            📖 Үлгэрийн харилцан яриа
+          </span>
+          <h2 id="storyHeading" class="text-2xl sm:text-4xl font-black text-slate-900 mt-2">
+            «Туулай, Хэрэм хоёр»
+          </h2>
+          <p class="text-sm sm:text-base font-semibold text-slate-600 mt-1">
+            Дүрээ сонгоод өөрийн баатрын үгийг нууж цээжлээрэй!
+          </p>
+        </div>
+
+        <!-- Аудио удирдлага -->
+        <div class="flex flex-wrap items-center gap-2.5 no-print">
+          <button
+            type="button"
+            onclick="playAllDialogue()"
+            class="btn-pop px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base sm:text-lg cursor-pointer"
+          >
+            ▶️ Бүгдийг сонсох
+          </button>
+          <button
+            type="button"
+            onclick="stopAllAudio()"
+            class="btn-pop px-4 py-3.5 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-sm sm:text-base border-2 border-rose-300 cursor-pointer"
+          >
+            ⏹ Зогсоох
+          </button>
+        </div>
+      </div>
+
+      <!-- Дүр сонгох товчнууд -->
+      <div class="bg-amber-50 rounded-3xl p-4 border-2 border-amber-200 space-y-3 no-print">
+        <div class="text-sm sm:text-base font-extrabold text-amber-950">
+          🎭 Өөрийн тоглох дүрээ сонгоорой (Үг цээжлэх горим):
+        </div>
+        <div class="flex flex-wrap gap-2.5" id="roleButtons">
+          <button type="button" data-role="all" onclick="setRoleMode('all')" class="btn-pop px-4 py-2.5 rounded-2xl font-extrabold text-sm sm:text-base border-2 cursor-pointer">
+            👀 Бүх дүр харах
+          </button>
+          <button type="button" data-role="rabbit" onclick="setRoleMode('rabbit')" class="btn-pop px-4 py-2.5 rounded-2xl font-extrabold text-sm sm:text-base border-2 cursor-pointer">
+            🐰 Би Туулай болъё
+          </button>
+          <button type="button" data-role="squirrel" onclick="setRoleMode('squirrel')" class="btn-pop px-4 py-2.5 rounded-2xl font-extrabold text-sm sm:text-base border-2 cursor-pointer">
+            🐿️ Би Хэрэм болъё
+          </button>
+          <button type="button" data-role="owl" onclick="setRoleMode('owl')" class="btn-pop px-4 py-2.5 rounded-2xl font-extrabold text-sm sm:text-base border-2 cursor-pointer">
+            🦉 Би Шар шувуу болъё
+          </button>
+        </div>
+      </div>
+
+      <!-- Сонсож буй төлөв (Караоке явцын мөр) -->
+      <div id="speakStatus" class="hidden rounded-2xl bg-emerald-50 border-2 border-emerald-300 px-4 py-3 text-emerald-950 font-bold text-base space-y-2 no-print">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl speaking-active">🔊</span>
+            <span id="speakStatusText">Дуу бэлтгэж байна...</span>
+          </div>
+          <span id="karaokeCounter" class="text-sm font-black text-emerald-700">0 / 6</span>
+        </div>
+        <div class="w-full h-3 rounded-full bg-emerald-200 overflow-hidden">
+          <div id="karaokeProgressBar" class="h-full w-0 bg-emerald-600 transition-all duration-300"></div>
+        </div>
+      </div>
+
+      <!-- Харилцан ярианы бөмбөлгүүд -->
+      <div id="dialogueContainer" class="space-y-4"></div>
+
+      <!-- Нуугдмал HTML5 аудио тоглуулагч -->
+      <audio id="ttsAudioPlayer" class="hidden"></audio>
+    </section>
+
+    <!-- 2. ДАСГАЛ 1: ЭНЭ ХЭНИЙ ҮГ ВЭ? -->
+    <section aria-labelledby="ex1Title" class="bg-white rounded-3xl border-4 border-sky-200 p-5 sm:p-8 card-pop space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="inline-block px-3.5 py-1 rounded-full bg-sky-100 text-sky-800 text-sm font-extrabold">
+            🔍 Дасгал 1
+          </span>
+          <h2 id="ex1Title" class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">
+            Энэ хэний үг вэ?
+          </h2>
+          <p class="text-slate-600 font-semibold text-base sm:text-lg mt-1">
+            Доорх үгийг аль баатар хэлснийг сонгоорой.
+          </p>
+        </div>
+        <span class="text-sm sm:text-base font-extrabold text-sky-800 bg-sky-50 px-3.5 py-1.5 rounded-2xl border border-sky-200">
+          Зөв хариу бүр +1 ⭐
+        </span>
+      </div>
+
+      <div id="ex1Container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- 3. ДАСГАЛ 2: ДУТУУ ҮГИЙГ НӨХӨӨРЭЙ -->
+    <section aria-labelledby="ex2Title" class="bg-white rounded-3xl border-4 border-emerald-200 p-5 sm:p-8 card-pop space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-sm font-extrabold">
+            ✍️ Дасгал 2
+          </span>
+          <h2 id="ex2Title" class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">
+            Дутуу үгийг нөхөөрэй
+          </h2>
+          <p class="text-slate-600 font-semibold text-base sm:text-lg mt-1">
+            Баатрын үгийг цээжлэхэд туслах дутуу үгийг зөв сонгоорой.
+          </p>
+        </div>
+        <span class="text-sm sm:text-base font-extrabold text-emerald-800 bg-emerald-50 px-3.5 py-1.5 rounded-2xl border border-emerald-200">
+          Зөв хариу бүр +1 ⭐
+        </span>
+      </div>
+
+      <div id="ex2Container" class="space-y-4"></div>
+    </section>
+
+    <!-- 4. ДАСГАЛ 3: ЯМАР ӨНГӨ АЯСААР ХЭЛЭХ ВЭ? -->
+    <section aria-labelledby="ex3Title" class="bg-white rounded-3xl border-4 border-orange-200 p-5 sm:p-8 card-pop space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="inline-block px-3.5 py-1 rounded-full bg-orange-100 text-orange-800 text-sm font-extrabold">
+            😊 Дасгал 3
+          </span>
+          <h2 id="ex3Title" class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">
+            Ямар өнгө аясаар хэлэх вэ?
+          </h2>
+          <p class="text-slate-600 font-semibold text-base sm:text-lg mt-1">
+            Дүрд тоглохдоо энэ үгийг ямар сэтгэл хөдлөлөөр хэлбэл гоё вэ?
+          </p>
+        </div>
+        <span class="text-sm sm:text-base font-extrabold text-orange-800 bg-orange-50 px-3.5 py-1.5 rounded-2xl border border-orange-200">
+          Зөв хариу бүр +1 ⭐
+        </span>
+      </div>
+
+      <div id="ex3Container" class="space-y-4"></div>
+    </section>
+
+    <!-- 5. БАГШИД ЗОРИУЛСАН ЗӨВЛӨМЖ (Эвхэгддэг) -->
+    <section class="bg-white rounded-3xl border-2 border-slate-300 overflow-hidden card-pop">
+      <button
+        type="button"
+        onclick="toggleTeacherTips()"
+        class="w-full px-6 py-4 bg-slate-100 hover:bg-slate-200/80 flex items-center justify-between gap-3 text-left cursor-pointer"
+      >
+        <span class="text-lg sm:text-xl font-black text-slate-900">
+          👩‍🏫 Багшид зориулсан зөвлөмж (Дүрд тоглуулах аргачлал)
+        </span>
+        <span id="tipsArrow" class="text-xl font-black text-slate-600">▼</span>
+      </button>
+      <div id="teacherTipsBody" class="hidden p-5 sm:p-6 space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-sky-50 rounded-2xl p-4 border border-sky-200">
+            <h3 class="font-black text-sky-950 mb-1">1. 3-аар нь багт хуваах</h3>
+            <p>Сурагчдыг Туулай, Хэрэм, Шар шувуу гэсэн 3 хүний баг болгон хувааж, дүрээ сонгон үгээ 2 удаа давтуулна.</p>
+          </div>
+          <div class="bg-amber-50 rounded-2xl p-4 border border-amber-200">
+            <h3 class="font-black text-amber-950 mb-1">2. Цаасан баг, дохио зангаа</h3>
+            <p>Үлгэрийн дүрүүдийн цаасан баг эсвэл чих/сүүлний чимэглэл хэрэглүүлж, нүүрний хувирал, гарын хөдөлгөөнөөр баяжуулна.</p>
+          </div>
+          <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-200">
+            <h3 class="font-black text-emerald-950 mb-1">3. Үнэлгээний шалгуур</h3>
+            <p>Баатрын үгээ тод, алдаагүй цээжилсэн байдал, зөв өнгө аясаар хэлсэн эсэх, найзынхаа ээлжийг хүлээсэн соёлыг урамшуулна.</p>
+          </div>
+        </div>
+        <div class="pt-2 text-xs sm:text-sm font-semibold text-slate-500">
+          Сурагчийн нэр: __________________ &nbsp; | &nbsp; Анги: 2-р анги &nbsp; | &nbsp; Огноо: __________________
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Урам өгөх мессеж (alert() ашиглахгүй) -->
+  <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-3xl bg-slate-900 text-white px-5 py-4 shadow-2xl border-4 border-amber-400 no-print">
+    <div class="flex items-start gap-3">
+      <span id="toastIcon" class="text-3xl">🌟</span>
+      <div>
+        <div id="toastTitle" class="text-lg font-black text-amber-300">Маш сайн!</div>
+        <div id="toastText" class="text-sm sm:text-base text-slate-100 mt-0.5 font-medium"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Үндсэн өгөгдөл: Дүрүүд ба «Туулай, Хэрэм хоёр» харилцан яриа
+    // =========================================================================
+    const CHARACTERS = {
+      rabbit: {
+        name: 'Туулай',
+        emoji: '🐰',
+        bg: 'bg-sky-50 border-sky-300',
+        badge: 'bg-sky-200 text-sky-950',
+        btnActive: 'bg-sky-600 text-white border-sky-800',
+        btnIdle: 'bg-sky-100 hover:bg-sky-200 text-sky-950 border-sky-300',
+      },
+      squirrel: {
+        name: 'Хэрэм',
+        emoji: '🐿️',
+        bg: 'bg-orange-50 border-orange-300',
+        badge: 'bg-orange-200 text-orange-950',
+        btnActive: 'bg-orange-500 text-white border-orange-700',
+        btnIdle: 'bg-orange-100 hover:bg-orange-200 text-orange-950 border-orange-300',
+      },
+      owl: {
+        name: 'Шар шувуу',
+        emoji: '🦉',
+        bg: 'bg-emerald-50 border-emerald-300',
+        badge: 'bg-emerald-200 text-emerald-950',
+        btnActive: 'bg-emerald-600 text-white border-emerald-800',
+        btnIdle: 'bg-emerald-100 hover:bg-emerald-200 text-emerald-950 border-emerald-300',
+      },
+    };
+
+    const DIALOGUE_LINES = [
+      {
+        id: 0,
+        character: 'rabbit',
+        emotion: '😲 Гайхсан',
+        text: 'Хөөх, Хэрэм ээ! Чи яагаад ийм их самар цуглуулж байгаа юм бэ?',
+      },
+      {
+        id: 1,
+        character: 'squirrel',
+        emotion: '😊 Баяртай',
+        text: 'Өвөл удахгүй болно шүү дээ, найз минь! Би дулаахан үүрэндээ хүнсээ бэлдэж байна.',
+      },
+      {
+        id: 2,
+        character: 'rabbit',
+        emotion: '🤔 Бодлогоширсон',
+        text: 'Би харин ганцхан лууван олсон. Өвөл болоход өлсөх болов уу?',
+      },
+      {
+        id: 3,
+        character: 'owl',
+        emotion: '🦉 Ухаалаг',
+        text: 'Хүүхдүүд минь, эрт бэлдвэл өвлийг өнтэй давна. Хоёулаа хамтдаа хүнсээ цуглуулбал бүр хурдан шүү!',
+      },
+      {
+        id: 4,
+        character: 'squirrel',
+        emotion: '🤝 Найрсаг',
+        text: 'Зөв шүү! Туулай, хоёулаа хамтдаа явъя. Би чамд амттай самар ч бас хуваалцъя.',
+      },
+      {
+        id: 5,
+        character: 'rabbit',
+        emotion: '🎉 Талархсан',
+        text: 'Баярлалаа, Хэрэм ээ! Эв найртай найзууд байх ямар сайхан юм бэ!',
+      },
+    ];
+
+    const MAX_STARS = 10; // Дасгал 1 (4) + Дасгал 2 (3) + Дасгал 3 (3)
+    const earnedStars = new Set();
+    let currentRole = 'all';
+    const revealedLines = new Set();
+    let karaokeTimer = null;
+    const ttsCache = new Map();
+
+    // =========================================================================
+    // 2. Web Audio API зөөлөн дохио & PCM -> WAV хөрвүүлэгч
+    // =========================================================================
+    let audioCtx = null;
+    function playChime(type = 'step') {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const notes = type === 'success' ? [523.25, 659.25, 783.99] : type === 'error' ? [300, 240] : [660, 880];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.1, now + idx * 0.08 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.22);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.24);
+        });
+      } catch (err) {
+        // Аудио контекст хаалттай бол алгасна
+      }
+    }
+
+    function base64ToArrayBuffer(base64) {
+      const binaryString = atob(base64);
+      const bytes = new Uint8Array(binaryString.length);
+      for (let i = 0; i < binaryString.length; i++) bytes[i] = binaryString.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    function pcmToWav(pcm16, sampleRate = 24000) {
+      const buffer = new ArrayBuffer(44 + pcm16.length * 2);
+      const view = new DataView(buffer);
+      const writeString = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+      writeString(0, 'RIFF');
+      view.setUint32(4, 36 + pcm16.length * 2, true);
+      writeString(8, 'WAVE');
+      writeString(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeString(36, 'data');
+      view.setUint32(40, pcm16.length * 2, true);
+      for (let i = 0, offset = 44; i < pcm16.length; i++, offset += 2) {
+        view.setInt16(offset, pcm16[i], true);
+      }
+      return new Blob([view], { type: 'audio/wav' });
+    }
+
+    // =========================================================================
+    // 3. Gemini TTS API (gemini-2.5-flash-preview-tts)
+    // =========================================================================
+    async function fetchGeminiTTS(text) {
+      if (ttsCache.has(text)) return ttsCache.get(text);
+      const payload = {
+        contents: [{
+          parts: [{
+            text: `Read warmly and expressively in Mongolian like a 2nd-grade children's fable role-play: ${text}`,
+          }],
+        }],
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: 'Kore' },
+            },
+          },
+        },
+        model: 'gemini-2.5-flash-preview-tts',
+      };
+
+      const apiKey = '';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+      const delays = [1000, 2000, 4000];
+
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!response.ok) throw new Error('TTS failed');
+          const result = await response.json();
+          const part = result?.candidates?.[0]?.content?.parts?.[0];
+          const audioData = part?.inlineData?.data;
+          const mimeType = part?.inlineData?.mimeType;
+          if (audioData && mimeType && mimeType.startsWith('audio/')) {
+            const sampleRate = parseInt((mimeType.match(/rate=(\d+)/) || [])[1] || '24000', 10);
+            const pcm16 = new Int16Array(base64ToArrayBuffer(audioData));
+            const wavBlob = pcmToWav(pcm16, sampleRate);
+            const url = URL.createObjectURL(wavBlob);
+            ttsCache.set(text, url);
+            return url;
+          }
+          throw new Error('No audio');
+        } catch (err) {
+          if (attempt === delays.length) return null;
+          await new Promise((res) => setTimeout(res, delays[attempt]));
+        }
+      }
+      return null;
+    }
+
+    function clearLineHighlights() {
+      document.querySelectorAll('[data-dialogue-id]').forEach((el) => {
+        el.classList.remove('ring-4', 'ring-amber-400', 'scale-[1.01]');
+      });
+    }
+
+    function stopAllAudio() {
+      const player = document.getElementById('ttsAudioPlayer');
+      if (player) {
+        player.pause();
+        player.currentTime = 0;
+      }
+      clearInterval(karaokeTimer);
+      clearLineHighlights();
+      document.getElementById('speakStatus').classList.add('hidden');
+      document.getElementById('karaokeProgressBar').style.width = '0%';
+    }
+
+    async function playLineAudio(lineId) {
+      const line = DIALOGUE_LINES.find((l) => l.id === lineId);
+      if (!line) return;
+      stopAllAudio();
+      playChime('step');
+
+      const status = document.getElementById('speakStatus');
+      const statusText = document.getElementById('speakStatusText');
+      status.classList.remove('hidden');
+      statusText.textContent = `${CHARACTERS[line.character].name}-ийн үгийг бэлтгэж байна...`;
+
+      const el = document.querySelector(`[data-dialogue-id="${lineId}"]`);
+      if (el) el.classList.add('ring-4', 'ring-amber-400', 'scale-[1.01]');
+      document.getElementById('karaokeCounter').textContent = `${lineId + 1} / ${DIALOGUE_LINES.length}`;
+      document.getElementById('karaokeProgressBar').style.width = `${Math.round(((lineId + 1) / DIALOGUE_LINES.length) * 100)}%`;
+
+      const audioUrl = await fetchGeminiTTS(`${CHARACTERS[line.character].name}: ${line.text}`);
+      if (audioUrl) {
+        const player = document.getElementById('ttsAudioPlayer');
+        player.src = audioUrl;
+        statusText.textContent = `🔊 ${CHARACTERS[line.character].name} ярьж байна...`;
+        player.onended = () => {
+          clearLineHighlights();
+          status.classList.add('hidden');
+        };
+        try {
+          await player.play();
+        } catch (e) {
+          setTimeout(() => { clearLineHighlights(); status.classList.add('hidden'); }, 2200);
+        }
+      } else {
+        statusText.textContent = `${CHARACTERS[line.character].name}-ийн үгийг тодрууллаа (караоке горим).`;
+        setTimeout(() => { clearLineHighlights(); status.classList.add('hidden'); }, 2400);
+      }
+    }
+
+    async function playAllDialogue() {
+      stopAllAudio();
+      playChime('step');
+      const status = document.getElementById('speakStatus');
+      const statusText = document.getElementById('speakStatusText');
+      status.classList.remove('hidden');
+      statusText.textContent = 'Үлгэрийн бүх харилцан яриаг бэлтгэж байна...';
+
+      const fullScript = DIALOGUE_LINES.map((l) => `${CHARACTERS[l.character].name}: ${l.text}`).join(' ');
+      const audioUrl = await fetchGeminiTTS(fullScript);
+
+      let idx = 0;
+      const highlightStep = (i) => {
+        clearLineHighlights();
+        const el = document.querySelector(`[data-dialogue-id="${i}"]`);
+        if (el) el.classList.add('ring-4', 'ring-amber-400', 'scale-[1.01]');
+        document.getElementById('karaokeCounter').textContent = `${i + 1} / ${DIALOGUE_LINES.length}`;
+        document.getElementById('karaokeProgressBar').style.width = `${Math.round(((i + 1) / DIALOGUE_LINES.length) * 100)}%`;
+      };
+
+      if (audioUrl) {
+        const player = document.getElementById('ttsAudioPlayer');
+        player.src = audioUrl;
+        statusText.textContent = '🔊 «Туулай, Хэрэм хоёр» үлгэрийг уншиж байна...';
+        highlightStep(0);
+        karaokeTimer = setInterval(() => {
+          idx++;
+          if (idx >= DIALOGUE_LINES.length) {
+            clearInterval(karaokeTimer);
+            return;
+          }
+          highlightStep(idx);
+        }, 3800);
+        player.onended = () => {
+          clearInterval(karaokeTimer);
+          clearLineHighlights();
+          status.classList.add('hidden');
+        };
+        try {
+          await player.play();
+        } catch (e) {
+          setTimeout(() => { clearInterval(karaokeTimer); clearLineHighlights(); status.classList.add('hidden'); }, 3000);
+        }
+      } else {
+        statusText.textContent = 'Караоке горимоор дарааллаар нь харуулж байна.';
+        highlightStep(0);
+        karaokeTimer = setInterval(() => {
+          idx++;
+          if (idx >= DIALOGUE_LINES.length) {
+            clearInterval(karaokeTimer);
+            clearLineHighlights();
+            status.classList.add('hidden');
+            return;
+          }
+          highlightStep(idx);
+        }, 2800);
+      }
+    }
+
+    // =========================================================================
+    // 4. Дүр сонгох ба харилцан яриа зурах
+    // =========================================================================
+    function setRoleMode(role) {
+      currentRole = role;
+      revealedLines.clear();
+      renderRoleButtons();
+      renderDialogue();
+    }
+
+    function revealLine(lineId) {
+      revealedLines.add(lineId);
+      renderDialogue();
+    }
+
+    function renderRoleButtons() {
+      document.querySelectorAll('#roleButtons button').forEach((btn) => {
+        const role = btn.getAttribute('data-role');
+        const active = role === currentRole;
+        btn.className = 'btn-pop px-4 py-2.5 rounded-2xl font-extrabold text-sm sm:text-base border-2 cursor-pointer ';
+        if (role === 'all') {
+          btn.className += active ? 'bg-slate-800 text-white border-slate-900' : 'bg-white hover:bg-slate-100 text-slate-800 border-slate-300';
+        } else {
+          btn.className += active ? CHARACTERS[role].btnActive : CHARACTERS[role].btnIdle;
+        }
+      });
+    }
+
+    function renderDialogue() {
+      const container = document.getElementById('dialogueContainer');
+      container.innerHTML = DIALOGUE_LINES.map((line) => {
+        const ch = CHARACTERS[line.character];
+        const isMasked = currentRole !== 'all' && currentRole === line.character && !revealedLines.has(line.id);
+
+        if (isMasked) {
+          return `
+            <div data-dialogue-id="${line.id}" class="rounded-3xl border-4 border-dashed border-amber-400 bg-amber-50 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all">
+              <div class="flex items-center gap-3">
+                <span class="text-4xl">${ch.emoji}</span>
+                <div>
+                  <div class="font-black text-lg text-amber-950">${ch.name} (${line.emotion})</div>
+                  <div class="text-base sm:text-xl font-extrabold text-orange-700 mt-1">
+                    ❓ Таны ээлж! Үгээ хэлээрэй...
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 no-print">
+                <button type="button" onclick="revealLine(${line.id})" class="btn-pop px-4 py-2.5 rounded-2xl bg-white hover:bg-amber-100 text-amber-950 font-extrabold text-sm sm:text-base border-2 border-amber-400 cursor-pointer">
+                  👁️ Үгээ харах
+                </button>
+                <button type="button" onclick="playLineAudio(${line.id})" class="btn-pop px-3.5 py-2.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-extrabold text-sm sm:text-base border-2 border-sky-300 cursor-pointer">
+                  🔊 Сонсох
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div data-dialogue-id="${line.id}" class="rounded-3xl border-2 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all ${ch.bg}">
+            <div class="flex items-start gap-3 sm:gap-4">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white shadow-sm flex items-center justify-center text-3xl sm:text-4xl shrink-0">
+                ${ch.emoji}
+              </div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap mb-1">
+                  <span class="text-lg font-black text-slate-900">${ch.name}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-extrabold ${ch.badge}">
+                    ${line.emotion}
+                  </span>
+                </div>
+                <p class="text-lg sm:text-2xl font-bold text-slate-800 leading-snug">
+                  «${line.text}»
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="playLineAudio(${line.id})"
+              class="no-print btn-pop px-4 py-2.5 rounded-2xl bg-white hover:bg-amber-100 text-slate-900 font-extrabold text-sm sm:text-base border-2 border-slate-300 shrink-0 cursor-pointer"
+            >
+              🔊 Сонсох
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. Дасгал 1, 2, 3
+    // =========================================================================
+    const EX1_QUOTES = [
+      { id: 'q1', quote: '«Хөөх, Хэрэм ээ! Чи яагаад ийм их самар цуглуулж байгаа юм бэ?»', answer: 'rabbit' },
+      { id: 'q2', quote: '«Би дулаахан үүрэндээ хүнсээ бэлдэж байна.»', answer: 'squirrel' },
+      { id: 'q3', quote: '«Эрт бэлдвэл өвлийг өнтэй давна.»', answer: 'owl' },
+      { id: 'q4', quote: '«Эв найртай найзууд байх ямар сайхан юм бэ!»', answer: 'rabbit' },
+    ];
+
+    const EX2_BLANKS = [
+      {
+        id: 'b1',
+        prompt: 'Өвөл удахгүй болно шүү дээ, найз минь! Би дулаахан үүрэндээ ___ бэлдэж байна.',
+        options: ['хүнсээ', 'ном', 'тоглоомоо'],
+        correct: 'хүнсээ',
+      },
+      {
+        id: 'b2',
+        prompt: 'Би харин ганцхан ___ олсон. Өвөл болоход өлсөх болов уу?',
+        options: ['самар', 'лууван', 'алим'],
+        correct: 'лууван',
+      },
+      {
+        id: 'b3',
+        prompt: 'Эв найртай ___ байх ямар сайхан юм бэ!',
+        options: ['найзууд', 'шувууд', 'модод'],
+        correct: 'найзууд',
+      },
+    ];
+
+    const EX3_TONES = [
+      {
+        id: 't1',
+        line: '«Хөөх, Хэрэм ээ! Чи яагаад ийм их самар цуглуулж байгаа юм бэ?»',
+        options: ['😲 Гайхсан', '😴 Нойрмоглосон', '😠 Уурласан'],
+        correct: '😲 Гайхсан',
+      },
+      {
+        id: 't2',
+        line: '«Би харин ганцхан лууван олсон. Өвөл болоход өлсөх болов уу?»',
+        options: ['😂 Инээсэн', '🤔 Бодлогоширсон', '😠 Уурласан'],
+        correct: '🤔 Бодлогоширсон',
+      },
+      {
+        id: 't3',
+        line: '«Зөв шүү! Туулай, хоёулаа хамтдаа явъя. Би чамд амттай самар ч бас хуваалцъя.»',
+        options: ['🤝 Найрсаг', '😢 Гомдсон', '😲 Айсан'],
+        correct: '🤝 Найрсаг',
+      },
+    ];
+
+    function renderEx1() {
+      document.getElementById('ex1Container').innerHTML = EX1_QUOTES.map((item) => `
+        <div id="ex1_${item.id}" class="rounded-3xl border-2 border-slate-200 bg-sky-50/40 p-5 space-y-3">
+          <p class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${item.quote}</p>
+          <div class="flex flex-wrap gap-2">
+            ${Object.entries(CHARACTERS).map(([key, ch]) => `
+              <button type="button" onclick="checkEx1('${item.id}', '${key}')" class="btn-pop px-3.5 py-2 rounded-2xl bg-white hover:bg-sky-100 border-2 border-sky-200 font-extrabold text-sm sm:text-base cursor-pointer">
+                ${ch.emoji} ${ch.name}
+              </button>
+            `).join('')}
+          </div>
+          <p id="ex1msg_${item.id}" class="text-sm sm:text-base font-extrabold"></p>
+        </div>
+      `).join('');
+    }
+
+    function checkEx1(id, choice) {
+      const item = EX1_QUOTES.find((x) => x.id === id);
+      const box = document.getElementById('ex1_' + id);
+      const msg = document.getElementById('ex1msg_' + id);
+      if (!item || !box || !msg) return;
+      if (choice === item.answer) {
+        box.classList.add('border-emerald-500', 'bg-emerald-50');
+        box.classList.remove('border-rose-400');
+        msg.className = 'text-sm sm:text-base font-extrabold text-emerald-700';
+        msg.textContent = `✅ Зөв! ${CHARACTERS[item.answer].emoji} ${CHARACTERS[item.answer].name} хэлсэн (+1 ⭐)`;
+        playChime('success');
+        awardStar('ex1_' + id);
+      } else {
+        playChime('error');
+        box.classList.add('border-rose-400');
+        msg.className = 'text-sm sm:text-base font-extrabold text-rose-700';
+        msg.textContent = '💡 Дахин бодоорой! Дээрх үлгэрээсээ шалгаарай.';
+      }
+    }
+
+    function renderEx2() {
+      document.getElementById('ex2Container').innerHTML = EX2_BLANKS.map((item) => `
+        <div id="ex2_${item.id}" class="rounded-3xl border-2 border-slate-200 bg-emerald-50/40 p-5 space-y-3">
+          <p class="text-base sm:text-xl font-extrabold text-slate-900 leading-snug">${item.prompt}</p>
+          <div class="flex flex-wrap gap-2.5">
+            ${item.options.map((opt) => `
+              <button type="button" onclick="checkEx2('${item.id}', '${opt}')" class="btn-pop px-4 py-2.5 rounded-2xl bg-white hover:bg-emerald-100 border-2 border-emerald-300 font-black text-base sm:text-lg text-slate-900 cursor-pointer">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <p id="ex2msg_${item.id}" class="text-sm sm:text-base font-extrabold"></p>
+        </div>
+      `).join('');
+    }
+
+    function checkEx2(id, choice) {
+      const item = EX2_BLANKS.find((x) => x.id === id);
+      const box = document.getElementById('ex2_' + id);
+      const msg = document.getElementById('ex2msg_' + id);
+      if (!item || !box || !msg) return;
+      if (choice === item.correct) {
+        box.classList.add('border-emerald-500', 'bg-emerald-50');
+        box.classList.remove('border-rose-400');
+        msg.className = 'text-sm sm:text-base font-extrabold text-emerald-700';
+        msg.textContent = `✅ Зөв! «${item.correct}» (+1 ⭐)`;
+        playChime('success');
+        awardStar('ex2_' + id);
+      } else {
+        playChime('error');
+        box.classList.add('border-rose-400');
+        msg.className = 'text-sm sm:text-base font-extrabold text-rose-700';
+        msg.textContent = '🤔 Арай өөр байна. Дахин сонгоорой!';
+      }
+    }
+
+    function renderEx3() {
+      document.getElementById('ex3Container').innerHTML = EX3_TONES.map((item) => `
+        <div id="ex3_${item.id}" class="rounded-3xl border-2 border-slate-200 bg-orange-50/40 p-5 space-y-3">
+          <p class="text-base sm:text-xl font-extrabold text-slate-900 leading-snug">${item.line}</p>
+          <div class="flex flex-wrap gap-2.5">
+            ${item.options.map((opt) => `
+              <button type="button" onclick="checkEx3('${item.id}', '${opt}')" class="btn-pop px-4 py-2.5 rounded-2xl bg-white hover:bg-orange-100 border-2 border-orange-300 font-extrabold text-base sm:text-lg text-slate-900 cursor-pointer">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <p id="ex3msg_${item.id}" class="text-sm sm:text-base font-extrabold"></p>
+        </div>
+      `).join('');
+    }
+
+    function checkEx3(id, choice) {
+      const item = EX3_TONES.find((x) => x.id === id);
+      const box = document.getElementById('ex3_' + id);
+      const msg = document.getElementById('ex3msg_' + id);
+      if (!item || !box || !msg) return;
+      if (choice === item.correct) {
+        box.classList.add('border-emerald-500', 'bg-emerald-50');
+        box.classList.remove('border-rose-400');
+        msg.className = 'text-sm sm:text-base font-extrabold text-emerald-700';
+        msg.textContent = `✅ Зөв! «${item.correct}» өнгө аясаар хэлээрэй (+1 ⭐)`;
+        playChime('success');
+        awardStar('ex3_' + id);
+      } else {
+        playChime('error');
+        box.classList.add('border-rose-400');
+        msg.className = 'text-sm sm:text-base font-extrabold text-rose-700';
+        msg.textContent = '💡 Энэ үгийг хэлэхэд ямар сэтгэл төрж байгааг бодоорой.';
+      }
+    }
+
+    // =========================================================================
+    // 6. Од, Мессеж, Конфетти, Багшийн зөвлөмж
+    // =========================================================================
+    function awardStar(key) {
+      if (!earnedStars.has(key)) {
+        earnedStars.add(key);
+        document.getElementById('starCount').textContent = String(earnedStars.size);
+        showToast('⭐', 'Мундаг байна!', 'Чи +1 од авлаа.');
+        if (earnedStars.size === MAX_STARS) {
+          launchConfetti();
+          showToast('🏆', 'Төгс амжилт!', 'Чи бүх 10 одыг цуглуулж, дүрд тоглоход бэлэн боллоо!');
+        }
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(icon, title, text) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastText').textContent = text;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+
+    function launchConfetti() {
+      const layer = document.getElementById('confettiLayer');
+      if (!layer) return;
+      const colors = ['#f97316', '#0ea5e9', '#10b981', '#facc15', '#ec4899', '#8b5cf6'];
+      for (let i = 0; i < 80; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = (2.2 + Math.random() * 2) + 's';
+        piece.style.animationDelay = (Math.random() * 0.6) + 's';
+        layer.appendChild(piece);
+        setTimeout(() => piece.remove(), 4600);
+      }
+    }
+
+    function toggleTeacherTips() {
+      const body = document.getElementById('teacherTipsBody');
+      const arrow = document.getElementById('tipsArrow');
+      const isHidden = body.classList.toggle('hidden');
+      arrow.textContent = isHidden ? '▼' : '▲';
+    }
+
+    function resetAll() {
+      stopAllAudio();
+      earnedStars.clear();
+      document.getElementById('starCount').textContent = '0';
+      currentRole = 'all';
+      revealedLines.clear();
+      renderRoleButtons();
+      renderDialogue();
+      renderEx1();
+      renderEx2();
+      renderEx3();
+      showToast('🔄', 'Дахин эхэллээ', 'Бүх дасгал, оноог шинэчиллээ.');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('maxStarCount').textContent = String(MAX_STARS);
+      renderRoleButtons();
+      renderDialogue();
+      renderEx1();
+      renderEx2();
+      renderEx3();
+    });
+  </script>
+</body>
+</html>
